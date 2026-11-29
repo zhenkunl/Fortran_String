@@ -34,6 +34,14 @@ set_target_properties(
   Fortran_MODULE_DIRECTORY "${MODULE_OUTPUT_DIR}"
 )
 
+if(FORTRAN_STRING_HAS_REAL128)
+  target_compile_definitions(
+    "${PROJECT_NAME}-lib"
+    PUBLIC
+    FORTRAN_STRING_HAS_REAL128
+  )
+endif()
+
 target_include_directories(
   "${PROJECT_NAME}-lib"
   INTERFACE

@@ -12,7 +12,16 @@ option(BUILD_SHARED_LIBS "Whether shared libraries should be built" TRUE)
 option(BUILD_TESTING "Whether the test suite should be built" ${FORTRAN_STRING_IS_TOP_LEVEL})
 
 include(GNUInstallDirs)
+include(CheckFortranSourceCompiles)
 include(cmake/compilers.cmake)
+
+check_fortran_source_compiles("
+  program check_r16
+    use iso_fortran_env, only: real128
+    real(real128) :: x
+    x = 1.0_real128
+  end program
+" FORTRAN_STRING_HAS_REAL128 SRC_EXT F90)
 
 add_subdirectory("src")
 

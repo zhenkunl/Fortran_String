@@ -282,6 +282,7 @@ contains
     if (present(stat)) stat = ios
   end subroutine parse_real64
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   module elemental subroutine parse_real128(self, val, stat)
     class(string_t), intent(in)    :: self
     real(r16), intent(out)         :: val
@@ -308,6 +309,7 @@ contains
     end if
     if (present(stat)) stat = ios
   end subroutine parse_real128
+#endif
 
   module elemental subroutine parse_complex32(self, val, stat)
     class(string_t), intent(in)    :: self
@@ -363,6 +365,7 @@ contains
     if (present(stat)) stat = ios
   end subroutine parse_complex64
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   module elemental subroutine parse_complex128(self, val, stat)
     class(string_t), intent(in)    :: self
     complex(r16), intent(out)      :: val
@@ -389,6 +392,7 @@ contains
     end if
     if (present(stat)) stat = ios
   end subroutine parse_complex128
+#endif
 
   module elemental subroutine parse_logical(self, val, stat)
     class(string_t), intent(in)    :: self

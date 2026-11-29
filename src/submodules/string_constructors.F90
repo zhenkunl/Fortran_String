@@ -213,6 +213,7 @@ contains
     end if
   end function constructor_from_real64_fmt
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   module elemental function constructor_from_real128(value, decimal_width, width) result(new)
     real(r16), intent(in)         :: value
     integer, intent(in), optional :: decimal_width
@@ -269,6 +270,7 @@ contains
       end if
     end if
   end function constructor_from_real128_fmt
+#endif
 
   module elemental function constructor_from_complex32(value, decimal_width, width) result(new)
     complex(r4), intent(in)       :: value
@@ -342,6 +344,7 @@ contains
     end if
   end function constructor_from_complex64_fmt
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   module elemental function constructor_from_complex128(value, decimal_width, width) result(new)
     complex(r16), intent(in)      :: value
     integer, intent(in), optional :: decimal_width
@@ -377,6 +380,7 @@ contains
       end if
     end if
   end function constructor_from_complex128_fmt
+#endif
 
   module elemental function constructor_from_logical(value) result(new)
     logical, intent(in) :: value

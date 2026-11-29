@@ -1,7 +1,10 @@
 !> Lightweight zero-dependency test runner for Fortran_String CTest suites.
 module test_runner
   use iso_fortran_env, only: i1 => int8, i2 => int16, i4 => int32, i8 => int64, &
-                             r4 => real32, r8 => real64, r16 => real128, &
+                             r4 => real32, r8 => real64, &
+#ifdef FORTRAN_STRING_HAS_REAL128
+                             r16 => real128, &
+#endif
                              error_unit
   use string, only: string_t
   implicit none
@@ -23,7 +26,9 @@ module test_runner
     procedure :: assert_eq_int64
     procedure :: assert_near_r4
     procedure :: assert_near_r8
+#ifdef FORTRAN_STRING_HAS_REAL128
     procedure :: assert_near_r16
+#endif
     procedure :: finish
   end type test_suite_t
 
@@ -167,6 +172,7 @@ contains
     end if
   end subroutine assert_near_r8
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   subroutine assert_near_r16(self, actual, expected, tol, file, line)
     class(test_suite_t), intent(inout) :: self
     real(r16), intent(in)              :: actual, expected, tol
@@ -181,6 +187,7 @@ contains
       call record(self, .false., trim(msg), file, line)
     end if
   end subroutine assert_near_r16
+#endif
 
   subroutine finish(self)
     class(test_suite_t), intent(in) :: self

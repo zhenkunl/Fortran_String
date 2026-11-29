@@ -1,6 +1,10 @@
 program test_predicates_numeric
   use iso_fortran_env, only: i1 => int8, i2 => int16, i4 => int32, i8 => int64, &
+#ifdef FORTRAN_STRING_HAS_REAL128
                              r4 => real32, r8 => real64, r16 => real128
+#else
+                             r4 => real32, r8 => real64
+#endif
   use string, only: string_t
   use test_runner, only: test_suite_t
   implicit none
@@ -14,10 +18,12 @@ program test_predicates_numeric
   integer(i8)        :: v8
   real(r4)           :: f4
   real(r8)           :: f8
-  real(r16)          :: f16
   complex(r4)        :: c4
   complex(r8)        :: c8
+#ifdef FORTRAN_STRING_HAS_REAL128
+  real(r16)          :: f16
   complex(r16)       :: c16
+#endif
   logical            :: b
   integer            :: stat
 
@@ -109,10 +115,12 @@ program test_predicates_numeric
   call s%to_number(f8, stat)
   call t%assert_true(stat /= 0, 'real slash rejected', __FILE__, __LINE__)
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   s = '3.14159265358979323846264338'
   call s%to_number(f16, stat)
   call t%assert_eq_int(stat, 0, __FILE__, __LINE__)
   call t%assert_near_r16(f16, 3.14159265358979323846264338_r16, 1.0e-24_r16, __FILE__, __LINE__)
+#endif
 
   ! Complex parsing
   s = '(1.5, -2.25)'
@@ -127,11 +135,13 @@ program test_predicates_numeric
   call t%assert_near_r8(real(c8, r8), 3.5_r8, 1.0e-12_r8, __FILE__, __LINE__)
   call t%assert_near_r8(aimag(c8), 4.25_r8, 1.0e-12_r8, __FILE__, __LINE__)
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   s = '(1.25,-0.5)'
   call s%to_number(c16, stat)
   call t%assert_eq_int(stat, 0, __FILE__, __LINE__)
   call t%assert_near_r16(real(c16, r16), 1.25_r16, 1.0e-24_r16, __FILE__, __LINE__)
   call t%assert_near_r16(aimag(c16), -0.5_r16, 1.0e-24_r16, __FILE__, __LINE__)
+#endif
 
   s = 'not_a_complex'
   call s%to_number(c8, stat)

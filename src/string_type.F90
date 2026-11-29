@@ -5,7 +5,10 @@
 !> `src/submodules/` for clean separation of concerns and fast incremental builds.
 module string_type
   use iso_fortran_env, only: i1 => int8, i2 => int16, i4 => int32, i8 => int64, &
-                             r4 => real32, r8 => real64, r16 => real128, &
+                             r4 => real32, r8 => real64, &
+#ifdef FORTRAN_STRING_HAS_REAL128
+                             r16 => real128, &
+#endif
                              iostat_end, iostat_eor
   implicit none
   private
@@ -192,8 +195,11 @@ module string_type
     procedure, public, pass(self) :: to_logical => string_to_logical
 
     generic, public               :: to_number  => parse_int8, parse_int16, parse_int32, parse_int64, &
-                                                   parse_real32, parse_real64, parse_real128,         &
-                                                   parse_complex32, parse_complex64, parse_complex128,&
+                                                   parse_real32, parse_real64,                        &
+                                                   parse_complex32, parse_complex64,                  &
+#ifdef FORTRAN_STRING_HAS_REAL128
+                                                   parse_real128, parse_complex128,                   &
+#endif
                                                    parse_logical
     procedure, private, pass(self):: parse_int8
     procedure, private, pass(self):: parse_int16
@@ -201,10 +207,14 @@ module string_type
     procedure, private, pass(self):: parse_int64
     procedure, private, pass(self):: parse_real32
     procedure, private, pass(self):: parse_real64
+#ifdef FORTRAN_STRING_HAS_REAL128
     procedure, private, pass(self):: parse_real128
+#endif
     procedure, private, pass(self):: parse_complex32
     procedure, private, pass(self):: parse_complex64
+#ifdef FORTRAN_STRING_HAS_REAL128
     procedure, private, pass(self):: parse_complex128
+#endif
     procedure, private, pass(self):: parse_logical
 
     !--- ANSI terminal colorizing ---
@@ -232,14 +242,18 @@ module string_type
     module procedure constructor_from_real32_fmt
     module procedure constructor_from_real64
     module procedure constructor_from_real64_fmt
+#ifdef FORTRAN_STRING_HAS_REAL128
     module procedure constructor_from_real128
     module procedure constructor_from_real128_fmt
+#endif
     module procedure constructor_from_complex32
     module procedure constructor_from_complex32_fmt
     module procedure constructor_from_complex64
     module procedure constructor_from_complex64_fmt
+#ifdef FORTRAN_STRING_HAS_REAL128
     module procedure constructor_from_complex128
     module procedure constructor_from_complex128_fmt
+#endif
     module procedure constructor_from_logical
   end interface string_t
 
@@ -306,6 +320,7 @@ module string_type
       type(string_t)                :: new
     end function constructor_from_real64_fmt
 
+#ifdef FORTRAN_STRING_HAS_REAL128
     module elemental function constructor_from_real128(value, decimal_width, width) result(new)
       real(r16), intent(in)         :: value
       integer, intent(in), optional :: decimal_width
@@ -319,6 +334,7 @@ module string_type
       integer, intent(in), optional :: width
       type(string_t)                :: new
     end function constructor_from_real128_fmt
+#endif
 
     module elemental function constructor_from_complex32(value, decimal_width, width) result(new)
       complex(r4), intent(in)       :: value
@@ -348,6 +364,7 @@ module string_type
       type(string_t)                :: new
     end function constructor_from_complex64_fmt
 
+#ifdef FORTRAN_STRING_HAS_REAL128
     module elemental function constructor_from_complex128(value, decimal_width, width) result(new)
       complex(r16), intent(in)      :: value
       integer, intent(in), optional :: decimal_width
@@ -361,6 +378,7 @@ module string_type
       integer, intent(in), optional :: width
       type(string_t)                :: new
     end function constructor_from_complex128_fmt
+#endif
 
     module elemental function constructor_from_logical(value) result(new)
       logical, intent(in) :: value
@@ -927,11 +945,13 @@ module string_type
       integer, intent(out), optional :: stat
     end subroutine parse_real64
 
+#ifdef FORTRAN_STRING_HAS_REAL128
     module elemental subroutine parse_real128(self, val, stat)
       class(string_t), intent(in)    :: self
       real(r16), intent(out)         :: val
       integer, intent(out), optional :: stat
     end subroutine parse_real128
+#endif
 
     module elemental subroutine parse_complex32(self, val, stat)
       class(string_t), intent(in)    :: self
@@ -945,11 +965,13 @@ module string_type
       integer, intent(out), optional :: stat
     end subroutine parse_complex64
 
+#ifdef FORTRAN_STRING_HAS_REAL128
     module elemental subroutine parse_complex128(self, val, stat)
       class(string_t), intent(in)    :: self
       complex(r16), intent(out)      :: val
       integer, intent(out), optional :: stat
     end subroutine parse_complex128
+#endif
 
     module elemental subroutine parse_logical(self, val, stat)
       class(string_t), intent(in)    :: self

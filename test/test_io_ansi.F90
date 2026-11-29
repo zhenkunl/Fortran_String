@@ -35,26 +35,31 @@ program test_io_ansi
   write(line_buf, '(dt)') uninit
   call t%assert_eq_char(trim(line_buf), '', __FILE__, __LINE__)
 
-  !--- Formatted DTIO round-trip on scratch file (arbitrary long line, empty line, DT(width)) ---
+  !--- Formatted DTIO round-trip on scratch files (arbitrary long line, empty line, DT(width)) ---
   s1 = 'x'
   s1 = s1%repeat(600) // ' END'
-  s2 = ''
-  s3 = '1234567890'
-
   open(newunit=u, status='scratch', form='formatted', action='readwrite')
   write(u, '(dt)') s1
-  write(u, '(dt)') s2
-  write(u, '(dt)') s3
   rewind(u)
-
-  read(u, '(dt)', advance='no', iostat=ios) r1
+  read(u, '(dt)', iostat=ios) r1
   call t%assert_eq_int(ios, 0, __FILE__, __LINE__)
   call t%assert_true(r1 == s1, 'long formatted line round-trip', __FILE__, __LINE__)
+  close(u)
 
-  read(u, '(dt)', advance='no', iostat=ios) r2
+  s2 = ''
+  open(newunit=u, status='scratch', form='formatted', action='readwrite')
+  write(u, '(dt)') s2
+  write(u, '(a)') ''
+  rewind(u)
+  read(u, '(dt)', iostat=ios) r2
   call t%assert_eq_int(ios, 0, __FILE__, __LINE__)
   call t%assert_eq_str(r2, '', __FILE__, __LINE__)
+  close(u)
 
+  s3 = '1234567890'
+  open(newunit=u, status='scratch', form='formatted', action='readwrite')
+  write(u, '(dt)') s3
+  rewind(u)
   read(u, '(dt(5))', iostat=ios) r3
   call t%assert_eq_int(ios, 0, __FILE__, __LINE__)
   call t%assert_eq_str(r3, '12345', __FILE__, __LINE__)

@@ -1,6 +1,10 @@
 program test_constructors
   use iso_fortran_env, only: i1 => int8, i2 => int16, i4 => int32, i8 => int64, &
+#ifdef FORTRAN_STRING_HAS_REAL128
                              r4 => real32, r8 => real64, r16 => real128
+#else
+                             r4 => real32, r8 => real64
+#endif
   use string, only: string_t
   use test_runner, only: test_suite_t
   implicit none
@@ -85,8 +89,10 @@ program test_constructors
   call t%assert_eq_int(stat, 0, __FILE__, __LINE__)
   call t%assert_near_r8(parsed_r8, 0.0123456789_r8, 1.0e-15_r8, __FILE__, __LINE__)
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   s = string_t(1.2345678901234567890123456789_r16, fmt='f0.20')
   call t%assert_true(s%starts_with('1.234567890123456789'), 'real128 precision', __FILE__, __LINE__)
+#endif
 
   ! Complex constructors (r4, r8, r16)
   s = string_t((1.5_r4, -2.25_r4), fmt='f0.2')
@@ -95,8 +101,10 @@ program test_constructors
   s = string_t((3.0_r8, 4.0_r8), fmt='f0.1', width=12)
   call t%assert_eq_str(s, '   (3.0,4.0)', __FILE__, __LINE__)
 
+#ifdef FORTRAN_STRING_HAS_REAL128
   s = string_t((1.25_r16, 2.5_r16), fmt='f0.2')
   call t%assert_eq_str(s, '(1.25,2.50)', __FILE__, __LINE__)
+#endif
 
   ! Elemental array construction
   arr = string_t([1, 20, 300])
