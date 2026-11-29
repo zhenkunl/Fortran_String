@@ -73,6 +73,7 @@ contains
     character(len=CHUNK_SIZE)       :: chunk
     character(len=4096)             :: lbuf
     character(len=:), allocatable   :: buf
+    character(len=256)              :: local_msg
     character(len=64)               :: fmt_str
     character(len=1)                :: ch
     integer                         :: ios, nchunk
@@ -110,10 +111,13 @@ contains
 
     ! Explicit DT without width: child I/O is non-advancing per Fortran 2008.
     ! Read characters into CHUNK_SIZE batches until EOR/EOF.
+    ! Use a local iomsg buffer so dummy `iomsg` is never modified when returning `iostat = 0`
+    ! (required by Fortran 2008 section 9.6.4.8.3 and enforced at runtime by Intel ifx).
     buf = ''
     nchunk = 0
+    local_msg = ''
     do
-      read(unit, '(a1)', iostat=ios, iomsg=iomsg) ch
+      read(unit, '(a1)', iostat=ios, iomsg=local_msg) ch
       if (ios == 0) then
         nchunk = nchunk + 1
         chunk(nchunk:nchunk) = ch
@@ -131,11 +135,13 @@ contains
           iostat = 0
         else
           iostat = ios
+          iomsg = trim(local_msg)
         end if
         exit
       else
         if (nchunk > 0) buf = buf // chunk(1:nchunk)
         iostat = ios
+        iomsg = trim(local_msg)
         exit
       end if
     end do
