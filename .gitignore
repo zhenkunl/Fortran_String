@@ -3,6 +3,7 @@
 
 # Fortran module files
 *.mod
+*.smod
 
 # Compiled object files
 *.o
@@ -27,3 +28,4 @@
 
 # CMake dir
 build
+build-*

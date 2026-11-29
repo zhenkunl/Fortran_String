@@ -3,6 +3,14 @@ set(dir "${CMAKE_CURRENT_SOURCE_DIR}")
 set(
   srcs
   "${dir}/string_type.F90"
+  "${dir}/submodules/string_helpers.F90"
+  "${dir}/submodules/string_constructors.F90"
+  "${dir}/submodules/string_operators.F90"
+  "${dir}/submodules/string_methods.F90"
+  "${dir}/submodules/string_predicates.F90"
+  "${dir}/submodules/string_numeric.F90"
+  "${dir}/submodules/string_ansi.F90"
+  "${dir}/submodules/string_io.F90"
   "${dir}/string.F90"
 )
 
@@ -11,10 +19,9 @@ set(
   "${CMAKE_CURRENT_BINARY_DIR}/include"
 )
 
-# Create example library target
 add_library(
   "${PROJECT_NAME}-lib"
-  "${srcs}"
+  ${srcs}
 )
 
 set_target_properties(
@@ -26,11 +33,7 @@ set_target_properties(
   SOVERSION "${PROJECT_VERSION_MAJOR}"
   Fortran_MODULE_DIRECTORY "${MODULE_OUTPUT_DIR}"
 )
-target_link_libraries(
-  "${PROJECT_NAME}-lib"
-  PRIVATE
-  "${lib-deps}"
-)
+
 target_include_directories(
   "${PROJECT_NAME}-lib"
   INTERFACE
@@ -39,7 +42,6 @@ target_include_directories(
 )
 
 if(INSTALL_PROJECT)
-  # Export targets for other projects
   install(
     TARGETS
     "${PROJECT_NAME}-lib"
@@ -51,6 +53,7 @@ if(INSTALL_PROJECT)
   install(
     FILES
     "${MODULE_OUTPUT_DIR}/string.mod"
+    "${MODULE_OUTPUT_DIR}/string_type.mod"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
   )
 endif()
