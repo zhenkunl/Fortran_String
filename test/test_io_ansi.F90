@@ -6,6 +6,7 @@ program test_io_ansi
   type(test_suite_t) :: t
   type(string_t)     :: s1, s2, s3, r1, r2, r3, uninit
   character(len=64)  :: line_buf
+  character(len=256) :: io_msg
   character(len=1), parameter :: ESC = achar(27)
   integer            :: u, ios
 
@@ -41,7 +42,9 @@ program test_io_ansi
   open(newunit=u, status='scratch', form='formatted', action='readwrite')
   write(u, '(dt)') s1
   rewind(u)
-  read(u, '(dt)', iostat=ios) r1
+  io_msg = ''
+  read(u, '(dt)', iostat=ios, iomsg=io_msg) r1
+  if (ios /= 0) print '(a,i0,a,a)', 'DTIO r1 error ios=', ios, ' msg=', trim(io_msg)
   call t%assert_eq_int(ios, 0, __FILE__, __LINE__)
   call t%assert_true(r1 == s1, 'long formatted line round-trip', __FILE__, __LINE__)
   close(u)
@@ -51,7 +54,9 @@ program test_io_ansi
   write(u, '(dt)') s2
   write(u, '(a)') ''
   rewind(u)
-  read(u, '(dt)', iostat=ios) r2
+  io_msg = ''
+  read(u, '(dt)', iostat=ios, iomsg=io_msg) r2
+  if (ios /= 0) print '(a,i0,a,a)', 'DTIO r2 error ios=', ios, ' msg=', trim(io_msg)
   call t%assert_eq_int(ios, 0, __FILE__, __LINE__)
   call t%assert_eq_str(r2, '', __FILE__, __LINE__)
   close(u)

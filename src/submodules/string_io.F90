@@ -121,11 +121,11 @@ contains
           buf = buf // chunk
           nchunk = 0
         end if
-      else if (ios == iostat_eor) then
+      else if (is_iostat_eor(ios)) then
         if (nchunk > 0) buf = buf // chunk(1:nchunk)
         iostat = 0
         exit
-      else if (ios == iostat_end) then
+      else if (is_iostat_end(ios)) then
         if (nchunk > 0) buf = buf // chunk(1:nchunk)
         if (len(buf) > 0) then
           iostat = 0
