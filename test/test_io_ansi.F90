@@ -37,6 +37,8 @@ program test_io_ansi
   call t%assert_eq_char(trim(line_buf), '', __FILE__, __LINE__)
 
   !--- Formatted DTIO round-trip on scratch files (arbitrary long line, empty line, DT(width)) ---
+  ! Note: unbounded DT reads consume characters until end-of-record; gfortran/flang
+  ! return iostat=0 to the parent read while Intel ifx propagates iostat_eor.
   s1 = 'x'
   s1 = s1%repeat(600) // ' END'
   open(newunit=u, status='scratch', form='formatted', action='readwrite')
@@ -44,8 +46,10 @@ program test_io_ansi
   rewind(u)
   io_msg = ''
   read(u, '(dt)', iostat=ios, iomsg=io_msg) r1
-  if (ios /= 0) print '(a,i0,a,a)', 'DTIO r1 error ios=', ios, ' msg=', trim(io_msg)
-  call t%assert_eq_int(ios, 0, __FILE__, __LINE__)
+  if (ios /= 0 .and. .not. is_iostat_eor(ios)) then
+    print '(a,i0,a,a)', 'DTIO r1 error ios=', ios, ' msg=', trim(io_msg)
+  end if
+  call t%assert_true(ios == 0 .or. is_iostat_eor(ios), 'long DT read status ok/eor', __FILE__, __LINE__)
   call t%assert_true(r1 == s1, 'long formatted line round-trip', __FILE__, __LINE__)
   close(u)
 
@@ -56,8 +60,10 @@ program test_io_ansi
   rewind(u)
   io_msg = ''
   read(u, '(dt)', iostat=ios, iomsg=io_msg) r2
-  if (ios /= 0) print '(a,i0,a,a)', 'DTIO r2 error ios=', ios, ' msg=', trim(io_msg)
-  call t%assert_eq_int(ios, 0, __FILE__, __LINE__)
+  if (ios /= 0 .and. .not. is_iostat_eor(ios)) then
+    print '(a,i0,a,a)', 'DTIO r2 error ios=', ios, ' msg=', trim(io_msg)
+  end if
+  call t%assert_true(ios == 0 .or. is_iostat_eor(ios), 'empty DT read status ok/eor', __FILE__, __LINE__)
   call t%assert_eq_str(r2, '', __FILE__, __LINE__)
   close(u)
 
